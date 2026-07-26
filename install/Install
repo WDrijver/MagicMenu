@@ -1,0 +1,212 @@
+; Install script for MagicMenu 3.0
+;
+; MagicMenu is not a portable application: the commodity belongs in
+; SYS:WBStartup so that it starts with the machine, the editor belongs in
+; SYS:Prefs beside every other preferences program, and the catalogs and the
+; readme belong under LOCALE:. That is why there is an installer at all.
+;
+; The archive mirrors the destinations - WBStartup/, Prefs/, Catalogs/ - so
+; that anyone who would rather copy the files by hand can see at a glance
+; what goes where.
+;
+; Every step asks with (askbool) rather than (confirm), because (confirm)
+; without a user level is Expert-only: a Novice would never see the question,
+; and the answer decides whether an icon is copied for a program that is not.
+
+(set #welcome
+	(cat "MagicMenu 3.0\n\n"
+	     "Commodity to SYS:WBStartup, editor to SYS:Prefs.\n"
+	     "The editor needs MUI 3.8 or newer."))
+
+(set #bad-os
+	(cat "MagicMenu needs AmigaOS 2.04 (Kickstart 37) or newer.\n\n"
+	     "This machine is running an older Kickstart, and the program "
+	     "would refuse to start."))
+
+(set #ask-icons	"Which icons would you like?")
+(set #help-icons
+	(cat "Ken E. Lester, Jr.'s DualPNG icons are the ones this release "
+	     "ships with. The original MagicWB icons are the ones earlier "
+	     "versions used; choose those if the rest of your Workbench is "
+	     "MagicWB.\n\n"
+	     "This decides which .info files are copied, and nothing else about "
+	     "the programs. The two sets do differ in their tooltypes, so if you "
+	     "have tuned those by hand, keep the set you already use."))
+(set #icons-dualpng "Ken's DualPNG icons")
+(set #icons-magicwb "Original MagicWB icons")
+
+(set #copy-commodity
+	(cat "Install the MagicMenu commodity into SYS:WBStartup?\n\n"
+	     "This is the program itself. It starts with the machine."))
+(set #copy-prefs
+	(cat "Install the preferences editor into SYS:Prefs?\n\n"
+	     "The editor is a MUI application and needs muimaster.library "
+	     "version 19 (MUI 3.8) or newer. Without MUI it will say so and "
+	     "quit; the commodity itself does not need MUI at all."))
+(set #copy-guide	"Install the readme into LOCALE:Help/English?")
+(set #copy-catalogs	"Install the language catalogs into LOCALE:Catalogs?")
+
+(set #help-catalogs
+	(cat "A catalog translates the program text. Without one MagicMenu "
+	     "speaks English.\n\n"
+	     "Sixteen languages are installed. Each goes into a drawer of its "
+	     "own, named the way locale.library looks it up."))
+
+(set #no-locale
+	(cat "There is no LOCALE: assign on this machine, so the readme and the "
+	     "language catalogs have nowhere to go. They are skipped.\n\n"
+	     "locale.library arrived with AmigaOS 2.1; the rest of MagicMenu "
+	     "installs and runs without it."))
+
+(set #done
+	(cat "MagicMenu 3.0 is installed.\n\n"
+	     "If you installed the commodity, it starts with the machine from "
+	     "now on. To start it right away without rebooting, double-click "
+	     "MagicMenu in SYS:WBStartup."))
+
+;--------------------------------------------------------------------------
+; Copy one language drawer. Installer procedures take no arguments, so the
+; caller sets cat-from and cat-to first.
+
+(procedure p_catalog
+	(if (exists (tackon "Catalogs" cat-from) (noreq))
+		(copyfiles
+			(source (tackon "Catalogs" cat-from))
+			(dest (tackon "LOCALE:Catalogs" cat-to))
+			(all)
+		)
+	)
+)
+
+;--------------------------------------------------------------------------
+; MagicMenu refuses to start below Kickstart V37, so refuse here too rather
+; than installing something that cannot run. V37 is AmigaOS 2.04; plain 2.0
+; is V36 and is NOT enough, which is what #bad-os says.
+
+(if (< (/ (getversion) 65536) 37)
+	(abort #bad-os)
+)
+
+(welcome #welcome)
+
+;--------------------------------------------------------------------------
+; Icons. The choice only decides which .info files get copied.
+
+(set icon-choice
+	(askchoice
+		(prompt #ask-icons)
+		(help #help-icons)
+		(choices #icons-dualpng #icons-magicwb)
+		(default 0)
+	)
+)
+
+(if (= icon-choice 0)
+	(set icon-dir "Icons/DualPNG")
+	(set icon-dir "Icons/MagicWB")
+)
+
+;--------------------------------------------------------------------------
+; The commodity, into SYS:WBStartup. The icon is copied inside the same
+; branch as the program, so a declined install cannot leave an icon behind
+; in the drawer Workbench scans at every boot.
+
+(if (askbool (prompt #copy-commodity) (help @copyfiles-help) (default 1))
+	(
+		(copyfiles
+			(source "WBStartup/MagicMenu")
+			(dest "SYS:WBStartup")
+		)
+		(copyfiles
+			(source (tackon icon-dir "MagicMenu.info"))
+			(dest "SYS:WBStartup")
+			(newname "MagicMenu.info")
+		)
+	)
+)
+
+;--------------------------------------------------------------------------
+; The editor, into SYS:Prefs. The banner is compiled into MagicMenuPrefs, so
+; there is no image to copy; a "magicmenuprefs.pic" that the user puts here
+; later replaces the built-in one.
+
+(if (askbool (prompt #copy-prefs) (help @copyfiles-help) (default 1))
+	(
+		(copyfiles
+			(source "Prefs")
+			(dest "SYS:Prefs")
+			(pattern "MagicMenuPrefs")
+		)
+		(copyfiles
+			(source (tackon icon-dir "MagicMenuPrefs.info"))
+			(dest "SYS:Prefs")
+			(newname "MagicMenuPrefs.info")
+		)
+	)
+)
+
+;--------------------------------------------------------------------------
+; Everything below needs LOCALE:, which only exists from AmigaOS 2.1 on. The
+; version gate above admits 2.04, so this has to be checked rather than
+; assumed - otherwise the readme and the catalogs would be copied into
+; nowhere on the oldest machine the installer accepts.
+
+(if (exists "LOCALE:" (noreq))
+	(
+		;------------------------------------------------------------------
+		; The readme.
+
+		(if (askbool (prompt #copy-guide) (help @copyfiles-help) (default 1))
+			(
+				(makedir "LOCALE:Help")
+				(makedir "LOCALE:Help/English")
+				(copyfiles
+					(source "MagicMenu.readme")
+					(dest "LOCALE:Help/English")
+				)
+				(copyfiles
+					(source (tackon icon-dir "MagicMenu.readme.info"))
+					(dest "LOCALE:Help/English")
+					(newname "MagicMenu.readme.info")
+				)
+			)
+		)
+
+		;------------------------------------------------------------------
+		; The catalogs. They travel under the plain names of their .ct files,
+		; because LZH stores a file name as raw bytes and the archivers within
+		; reach either mangle or silently drop anything that is not ASCII.
+		; locale.library looks a catalog up by the language name, so each
+		; drawer is COPIED to its real name here.
+		;
+		; Copied, not renamed: renaming would alter the archive the user was
+		; handed, which fails outright on a CD or any write-protected volume
+		; and leaves a half-renamed tree behind on a second run.
+
+		(if (askbool (prompt #copy-catalogs) (help #help-catalogs) (default 1))
+			(
+				(makedir "LOCALE:Catalogs")
+
+				(set cat-from "czech")      (set cat-to "czech")      (p_catalog)
+				(set cat-from "dansk")      (set cat-to "dansk")      (p_catalog)
+				(set cat-from "deutsch")    (set cat-to "deutsch")    (p_catalog)
+				(set cat-from "espanol")    (set cat-to "español")    (p_catalog)
+				(set cat-from "francais")   (set cat-to "français")   (p_catalog)
+				(set cat-from "greek")      (set cat-to "greek")      (p_catalog)
+				(set cat-from "italiano")   (set cat-to "italiano")   (p_catalog)
+				(set cat-from "magyar")     (set cat-to "magyar")     (p_catalog)
+				(set cat-from "nederlands") (set cat-to "nederlands") (p_catalog)
+				(set cat-from "norsk")      (set cat-to "norsk")      (p_catalog)
+				(set cat-from "polski")     (set cat-to "polski")     (p_catalog)
+				(set cat-from "portugues")  (set cat-to "português")  (p_catalog)
+				(set cat-from "slovak")     (set cat-to "slovak")     (p_catalog)
+				(set cat-from "suomi")      (set cat-to "suomi")      (p_catalog)
+				(set cat-from "svenska")    (set cat-to "svenska")    (p_catalog)
+				(set cat-from "turkce")     (set cat-to "türkçe")     (p_catalog)
+			)
+		)
+	)
+	(message #no-locale)
+)
+
+(exit #done (quiet))

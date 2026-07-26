@@ -1,0 +1,10 @@
+Short:        Pop-up, sticky and transparent menus
+Uploader:     amikit@gmail.com (Jan Zahurancik)
+Author:       Martin Korndoerfer, Olaf Barthel, Stephan Rupprecht,
+              Jens Langner, Jan Zahurancik
+Type:         util/wb
+Version:      3.0
+Architecture: m68k-amigaos >= 2.0.4
+Distribution: Aminet
+Requires:     muimaster.library 19 (MUI 3.8) or newer, for the
+              preferences editor only
