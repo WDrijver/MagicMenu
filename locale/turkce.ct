@@ -1,4 +1,4 @@
-## version $VER: MagicMenu.catalog 3.0 (23.07.2026)
+## version $VER: MagicMenu.catalog 3.1 (15.08.2026)
 ## language türkçe
 ## codeset 0
 ;
@@ -193,7 +193,16 @@ Ayarlarý kaydet
 ; Save preferences
 ;
 MSG_ABOUT_TXT
-MagicMenu %ld.%ld (%s)\n\nYazanlar: Martin Korndörfer,\nOlaf `Olsen' Barthel,\nStephan Rupprecht ve\nJens `Damato` Langner\n\nGrafikler: Mario Cattaneo\n\nSürüm 3: Jan Zahurancik / AmiKit
+MagicMenu %ld.%ld (%s)\n\
+\n\
+Yazanlar: Martin Korndörfer,\n\
+Olaf `Olsen' Barthel,\n\
+Stephan Rupprecht ve\n\
+Jens `Damato' Langner.\n\
+Sürüm 3: Jan Zahurancik / AmiKit\n\
+\n\
+Grafikler: Mario Cattaneo.\n\
+DualPNG simgeleri: Ken E. Lester, Jr.
 ; MagicMenu %ld.%ld (%s)\n\nWritten by Martin Korndörfer,\nOlaf `Olsen' Barthel,\nStephan Rupprecht and\nJens `Damato` Langner\n\nArtwork created by Mario Cattaneo\n\nVersion 3 by Jan Zahurancik / AmiKit
 ;
 MSG_COULD_NOT_OPEN_TXT

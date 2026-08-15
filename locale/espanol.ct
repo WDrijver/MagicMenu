@@ -1,4 +1,4 @@
-## version $VER: MagicMenu.catalog 3.0 (23.07.2026)
+## version $VER: MagicMenu.catalog 3.1 (15.08.2026)
 ## language español
 ## codeset 0
 ; $VER: magicmenu.cd 1.9 (15.11.96)
@@ -224,11 +224,14 @@ Grabar preferencias
 MSG_ABOUT_TXT
 MagicMenu %ld.%ld (%s)\n\
 \n\
-Escrito por Martin Korndörfer y\n\
-Olaf `Olsen' Barthel\n\
+Escrito por Martin Korndörfer,\n\
+Olaf `Olsen' Barthel,\n\
+Stephan Rupprecht y\n\
+Jens `Damato' Langner.\n\
+Version 3 by Jan Zahurancik / AmiKit\n\
 \n\
-Trabajo artístico por Mario Cattaneo\n\
-Version 3 by Jan Zahurancik / AmiKit
+Trabajo artístico por Mario Cattaneo.\n\
+Iconos DualPNG por Ken E. Lester, Jr.
 ;
 MSG_COULD_NOT_OPEN_TXT
 No puedo abrir archivo de configuración

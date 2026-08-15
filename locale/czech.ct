@@ -1,4 +1,4 @@
-## version $VER: MagicMenu.catalog 3.0 (23.07.2026)
+## version $VER: MagicMenu.catalog 3.1 (15.08.2026)
 ## language czech
 ## codeset 5
 ;
@@ -193,7 +193,16 @@ Ulo¾it nastavení
 ; Save preferences
 ;
 MSG_ABOUT_TXT
-MagicMenu %ld.%ld (%s)\n\nNapsali Martin Korndörfer,\nOlaf `Olsen' Barthel,\nStephan Rupprecht a\nJens `Damato` Langner\n\nGrafiku vytvoøil Mario Cattaneo\n\nVerze 3 od Jana Zahurancika / AmiKit
+MagicMenu %ld.%ld (%s)\n\
+\n\
+Napsali Martin Korndörfer,\n\
+Olaf `Olsen' Barthel,\n\
+Stephan Rupprecht a\n\
+Jens `Damato' Langner.\n\
+Verze 3 od Jána Zahuranèíka / AmiKit\n\
+\n\
+Grafiku vytvoøil Mario Cattaneo.\n\
+Ikony DualPNG vytvoøil Ken E. Lester, Jr.
 ; MagicMenu %ld.%ld (%s)\n\nWritten by Martin Korndörfer,\nOlaf `Olsen' Barthel,\nStephan Rupprecht and\nJens `Damato` Langner\n\nArtwork created by Mario Cattaneo\n\nVersion 3 by Jan Zahurancik / AmiKit
 ;
 MSG_COULD_NOT_OPEN_TXT

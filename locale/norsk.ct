@@ -1,4 +1,4 @@
-## version $VER: MagicMenu.catalog 3.0 (23.07.2026)
+## version $VER: MagicMenu.catalog 3.1 (15.08.2026)
 ## language norsk
 ## codeset 0
 ;
@@ -193,7 +193,16 @@ Lagre innstillinger
 ; Save preferences
 ;
 MSG_ABOUT_TXT
-MagicMenu %ld.%ld (%s)\n\nSkrevet av Martin Korndörfer,\nOlaf `Olsen' Barthel,\nStephan Rupprecht og\nJens `Damato` Langner\n\nGrafikk laget av Mario Cattaneo\n\nVersjon 3 av Jan Zahurancik / AmiKit
+MagicMenu %ld.%ld (%s)\n\
+\n\
+Skrevet av Martin Korndörfer,\n\
+Olaf `Olsen' Barthel,\n\
+Stephan Rupprecht og\n\
+Jens `Damato' Langner.\n\
+Versjon 3 av Jan Zahurancik / AmiKit\n\
+\n\
+Grafikk laget av Mario Cattaneo.\n\
+DualPNG-ikoner laget av Ken E. Lester, Jr.
 ; MagicMenu %ld.%ld (%s)\n\nWritten by Martin Korndörfer,\nOlaf `Olsen' Barthel,\nStephan Rupprecht and\nJens `Damato` Langner\n\nArtwork created by Mario Cattaneo\n\nVersion 3 by Jan Zahurancik / AmiKit
 ;
 MSG_COULD_NOT_OPEN_TXT

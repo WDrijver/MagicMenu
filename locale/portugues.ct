@@ -1,4 +1,4 @@
-## version $VER: MagicMenu.catalog 3.0 (23.07.2026)
+## version $VER: MagicMenu.catalog 3.1 (15.08.2026)
 ## codeset 0
 ## language português
 ;
@@ -217,12 +217,14 @@ Salvaguardar preferências
 MSG_ABOUT_TXT
 MagicMenu %ld.%ld (%s)\n\
 \n\
-Escrito by Martin Korndörfer e\n\
-Olaf `Olsen' Barthel\n\
+Escrito por Martin Korndörfer,\n\
+Olaf `Olsen' Barthel,\n\
+Stephan Rupprecht e\n\
+Jens `Damato' Langner.\n\
+Version 3 by Jan Zahurancik / AmiKit\n\
 \n\
-Artwork criado por Mario Cattaneo\n\
-\n\
-Version 3 by Jan Zahurancik / AmiKit
+Grafismo criado por Mario Cattaneo.\n\
+Ícones DualPNG por Ken E. Lester, Jr.
 ;
 MSG_COULD_NOT_OPEN_TXT
 Não pode abrir ficheiro de configuração

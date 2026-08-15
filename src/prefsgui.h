@@ -45,6 +45,11 @@ VOID AttachCLI(struct WBStartup *Startup);
 VOID UpdateSample(struct MMPrefs *Prefs);
 LONG ScreenColourDepth(struct Screen *Screen);
 
+/* The "screen too small" text from prefsgui.c. edit.c compares the
+   pointer and shows this one as the plain sentence it is, instead of
+   pushing it through the MSG_SETUP_FAILURE_TXT format. */
+extern char ScreenTooSmall[];
+
 /* prefsgui.c entry points used by edit.c. */
 STRPTR MUIGUI_Open(struct WBStartup *StartupMsg);
 VOID MUIGUI_Loop(struct WBStartup *StartupMsg);

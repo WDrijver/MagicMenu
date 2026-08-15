@@ -1,4 +1,4 @@
-## version $VER: MagicMenu.catalog 3.0 (23.07.2026) Pantelis Kopelias
+## version $VER: MagicMenu.catalog 3.1 (15.08.2026) Pantelis Kopelias
 ## codeset 0
 ; NOTE: the text below is ISO-8859-7. The codeset number above is 0
 ; because that is what locale.library documents ("always 0"); it does
@@ -259,8 +259,16 @@ MSG_SAVE_PREFERENCES_TXT
 ; Save preferences
 ;
 MSG_ABOUT_TXT
-MagicMenu %ld.%ld (%s)\n\nΓράφτηκε από τους Martin Korndφrfer και\nOlaf `Olsen' Barthel\n\nΚαλλιτεχνικά από τον Mario Cattaneo\n\n\
-Version 3 by Jan Zahurancik / AmiKit
+MagicMenu %ld.%ld (%s)\n\
+\n\
+Γράφτηκε από τους Martin Korndorfer,\n\
+Olaf `Olsen' Barthel,\n\
+Stephan Rupprecht και\n\
+Jens `Damato' Langner.\n\
+Version 3 by Jan Zahurancik / AmiKit\n\
+\n\
+Καλλιτεχνικά από τον Mario Cattaneo.\n\
+Εικονίδια DualPNG από τον Ken E. Lester, Jr.
 ; MagicMenu %ld.%ld (%s)\n\nWritten by Martin Korndφrfer and\nOlaf `Olsen' Barthel\n\nArtwork created by Mario Cattaneo\n\nFor feature requests or bug reports\nplease contact <olsen@sourcery.han.de>
 ;
 MSG_COULD_NOT_OPEN_TXT

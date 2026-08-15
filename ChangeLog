@@ -2,6 +2,20 @@
 MagicMenu - ChangeLog
 ---------------------
 
+2026-08-15  Jan Zahurancik / AmiKit  (version 3.1)
+
+  * MagicMenuPrefs now fits itself to the screen. On screens smaller
+    than 800x600 it drops the built-in banner and puts the pages behind
+    scrollbars (thanks to Mikhail's report). If nothing can open, the
+    editor tells you why.
+  * The installer is now smarter and can handle older installations of
+    MagicMenu. It can also quit a running MagicMenu before the new one
+    is delivered. MagicMenu takes a QUIT argument from the Shell, which
+    is how it does that.
+  * The installer speaks English and sixteen other languages. The
+    catalogs themselves have been updated too. Thanks to Philipp Lonke
+    for testing.
+
 2026-07-22  Jan Zahurancik / AmiKit  (version 3.0)
 
   * FIXED the transparency bug that had been there since 1999 - the one fix you can SEE:

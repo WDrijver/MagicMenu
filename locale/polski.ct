@@ -1,4 +1,4 @@
-## version $VER: MagicMenu.catalog 3.0 (23.07.2026)
+## version $VER: MagicMenu.catalog 3.1 (15.08.2026)
 ## language polski
 ## codeset 5
 ## chunk AUTH Mariusz Danilewicz <mandi@interia.pl>
@@ -265,11 +265,12 @@ MagicMenu %ld.%ld (%s)\n\
 \n\
 Autorzy: Martin Korndörfer,\n\
 Olaf \"Olsen\" Barthel,\n\
-Stephan Rupprecht and\n\
-Jens \"Damato\" Langner\n\
+Stephan Rupprecht i\n\
+Jens \"Damato\" Langner.\n\
+Version 3 by Jan Zahurancik / AmiKit\n\
 \n\
-Oprawa graficzna: Mario Cattaneo\n\
-Version 3 by Jan Zahurancik / AmiKit
+Oprawa graficzna: Mario Cattaneo.\n\
+Ikony DualPNG: Ken E. Lester, Jr.
 ; MagicMenu %ld.%ld (%s)\n\
 ; \n\
 ; Written by Martin Korndörfer,\n\

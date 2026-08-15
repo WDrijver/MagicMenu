@@ -1688,16 +1688,28 @@ main(int argc,char **argv)
 	{
 		if(Result[0])
 		{
+			/* The too-small text is a whole sentence, not the name of
+			   a thing that failed to initialize - pasted into "Error
+			   initializing %s" it made a broken one. It goes out as
+			   it is. */
 			if(argc)
 			{
 				Printf("MagicMenu: ");
-				Printf(GetString(MSG_SETUP_FAILURE_TXT),Result);
+				if(Result == (STRPTR)ScreenTooSmall)
+					Printf(Result);
+				else
+					Printf(GetString(MSG_SETUP_FAILURE_TXT),Result);
 				Printf("\n");
 			}
 			else
 			{
 				if(IntuitionBase)
-					ShowRequest(GetString(MSG_SETUP_FAILURE_TXT),Result);
+				{
+					if(Result == (STRPTR)ScreenTooSmall)
+						ShowRequest(Result);
+					else
+						ShowRequest(GetString(MSG_SETUP_FAILURE_TXT),Result);
+				}
 			}
 
 			ReturnCode = RETURN_FAIL;

@@ -21,7 +21,7 @@
 #   make catalogs   compile locale/*.ct into release/Catalogs/
 #   make dist       assemble the archive tree under build/dist/
 #                   (or under /tmp when the repository is on a Windows mount)
-#   make archive    pack that tree into release/MagicMenu_3.lha
+#   make archive    pack that tree into release/MagicMenu_3.1.lha
 #   make readme     regenerate install/MagicMenu.readme from README.md
 #   make checkcatalogs  verify the built catalogs against the header
 #   make bannertest verify the built-in banner's chunky-to-planar pass
@@ -188,7 +188,7 @@ catalogs: $(CT2CAT) $(wildcard locale/*.ct) locale/MagicMenu.cd | $(RELEASE)
 # archive reads as its own documentation - and packs it with lha.
 #
 # The archive name is a literal, not derived from the version: it ships as
-# MagicMenu_3.lha because that is the name it is known by. To name a build
+# MagicMenu_3.1.lha because that is the name it is known by. To name a build
 # after its version instead, derive it from src/MagicMenu_rev.h rather than
 # typing it twice.
 # Staged away from "release/MagicMenu", which is already the commodity binary.
@@ -219,11 +219,13 @@ dist: all catalogs
 	@mkdir -p $(DIST)/WBStartup $(DIST)/Prefs $(DIST)/Icons
 	@cp install/Install            $(DIST)/
 	@cp install/MagicMenu.readme   $(DIST)/
-	@cp graphics/icons/Ken/MagicMenu.readme.info $(DIST)/
-# The Install icon has to be one set or the other before the user has
-# chosen: Ken's, matching the default the script offers. Both sets keep
-# their own copy under Icons/ for anyone who wants to swap it.
-	@cp graphics/icons/Ken/Install.info $(DIST)/
+	@cp graphics/icons/original/MagicMenu.readme.info $(DIST)/
+# The icons the archive itself wears - the drawer, Install and the readme -
+# are the original MagicWB ones. They have to be one set or the other
+# before the user has chosen, and these are the ones every earlier release
+# wore. Both sets keep their own copy under Icons/ for anyone who wants to
+# swap them after installing.
+	@cp graphics/icons/original/Install.info $(DIST)/
 	@cp AUTHORS ChangeLog LICENSE  $(DIST)/
 	@cp $(RELEASE)/MagicMenu       $(DIST)/WBStartup/
 	@cp $(RELEASE)/MagicMenuPrefs  $(DIST)/Prefs/
@@ -246,15 +248,15 @@ dist: all catalogs
 	@rm -f $(DIST)/Icons/DualPNG/MagicMenuDrawer.info \
 	       $(DIST)/Icons/MagicWB/MagicMenuDrawer.info
 # The drawer icon belongs BESIDE the drawer, not inside it, and it has
-# to be named after it. Ken's again, to match the Install icon.
-	@cp graphics/icons/Ken/MagicMenuDrawer.info $(STAGE)/MagicMenu.info
+# to be named after it. The original set again, to match the Install icon.
+	@cp graphics/icons/original/MagicMenuDrawer.info $(STAGE)/MagicMenu.info
 	@echo "staged in $(DIST)"
 
 archive: dist
-	@rm -f $(RELEASE)/MagicMenu_3.lha
-	@cd $(STAGE) && $(LHA) a $(CURDIR)/$(RELEASE)/MagicMenu_3.lha MagicMenu MagicMenu.info
-	@cp install/MagicMenu.readme $(RELEASE)/MagicMenu_3.readme
-	@echo "$(RELEASE)/MagicMenu_3.lha"
+	@rm -f $(RELEASE)/MagicMenu_3.1.lha
+	@cd $(STAGE) && $(LHA) a $(CURDIR)/$(RELEASE)/MagicMenu_3.1.lha MagicMenu MagicMenu.info
+	@cp install/MagicMenu.readme $(RELEASE)/MagicMenu_3.1.readme
+	@echo "$(RELEASE)/MagicMenu_3.1.lha"
 
 # The archive readme is generated, not written: it and README.md drifted apart
 # once already. README.md is the source; install/aminet-header.txt supplies the

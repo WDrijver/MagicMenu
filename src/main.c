@@ -2897,6 +2897,145 @@ wbmain(struct WBStartup *wbmsg)
 }
 #endif
 
+/*
+** Case-insensitive match against "QUIT", written out rather than left to
+** utility.library: this runs before any library is opened, and Stricmp
+** through a NULL UtilityBase would take the machine down.
+*/
+STATIC BOOL
+IsQuitArgument (const char *Arg)
+{
+	STATIC const char Want[] = "QUIT";
+	LONG i;
+
+	for (i = 0 ; i < 4 ; i++)
+	{
+		char c = Arg[i];
+
+		if (c >= 'a' && c <= 'z')
+			c = (char) (c - 'a' + 'A');
+
+		if (c != Want[i])
+			return (FALSE);
+	}
+
+	return ((BOOL) (Arg[4] == '\0'));
+}
+
+/******************************************************************************/
+
+/*
+** Ask a running MagicMenu to remove itself.
+**
+** MMC_REMOVE is the same request the commodity has answered since 2.x - it
+** unhooks the patches and quits - so a NEW binary run with QUIT can retire
+** an OLD one that has never heard of the argument. That is what lets an
+** installer clear the way before it overwrites the program: it runs the
+** copy in its own archive, not the one already on disk.
+**
+** Returns TRUE only when the running copy is really gone. A reply is not a
+** departure: the receiver answers before it tears anything down - which is
+** what stops its own "cannot uninstall" requester from deadlocking us -
+** and CheckEnde() then refuses whenever Intuition messages are still out
+** with other applications. So the reply is followed by watching for the
+** public port to disappear, which only a commodity that has actually quit
+** will do.
+**
+** Both waits are bounded, because the installer runs us synchronously from
+** Workbench, where nothing could break a hang. And walking away from an
+** unanswered message is made safe by construction: the reply port and the
+** message live in ONE allocated block, and the port is PA_IGNORE - "Ignore
+** arrival" - so a late ReplyMsg only queues the message onto that block
+** and signals nobody. On the give-up path the block is deliberately left
+** allocated, because the receiver still owns the message; with a stack
+** message or a signalling port that walk-away would corrupt a dead
+** process. The same port style is used for the editor's GlobalPort in
+** edit.c.
+*/
+STATIC BOOL
+AskRunningMagicMenuToQuit (VOID)
+{
+	struct QuitRequest
+	{
+		struct MsgPort Port;
+		struct MMMessage Message;
+	} *Req;
+	struct MsgPort *MMPort;
+	BOOL Asked = FALSE;
+	BOOL Replied = FALSE;
+	BOOL Gone = FALSE;
+	LONG Tries;
+
+	if ((Req = AllocVec (sizeof (*Req), MEMF_ANY | MEMF_PUBLIC | MEMF_CLEAR)))
+	{
+		Req->Port.mp_Node.ln_Type = NT_MSGPORT;
+		Req->Port.mp_Flags = PA_IGNORE;
+		NewList (&Req->Port.mp_MsgList);
+
+		Req->Message.Message.mn_ReplyPort = &Req->Port;
+		Req->Message.Message.mn_Length = sizeof (Req->Message);
+		Req->Message.Class = MMC_REMOVE;
+
+		/* Forbid() around the lookup so the port cannot go away between
+		   finding it and putting the message on it. */
+		Forbid ();
+
+		if ((MMPort = FindPort ((STRPTR) MMPORT_NAME)))
+		{
+			PutMsg (MMPort, (struct Message *) &Req->Message);
+			Asked = TRUE;
+		}
+
+		Permit ();
+
+		if (Asked)
+		{
+			/* Poll for the reply. The receiver answers as soon as its
+			   main loop runs; a pulled-down menu can hold that up, so
+			   allow ten seconds (Delay counts 1/50 s ticks) before
+			   giving the exchange up. */
+			for (Tries = 0 ; Tries < 100 ; Tries++)
+			{
+				if (GetMsg (&Req->Port))
+				{
+					Replied = TRUE;
+					break;
+				}
+
+				Delay (5);
+			}
+		}
+
+		if (!Asked || Replied)
+			FreeVec (Req);
+
+		/* else: the receiver still owns the message, so the block must
+		   outlive us - see the header comment. */
+	}
+
+	if (Replied)
+	{
+		/* Teardown is not instant - patches come off, windows close -
+		   so give it five seconds rather than deciding on the first
+		   look. A healthy quit needs one or two of these polls. */
+		for (Tries = 0 ; Tries < 50 ; Tries++)
+		{
+			Forbid ();
+			Gone = (BOOL) (FindPort ((STRPTR) MMPORT_NAME) == NULL);
+			Permit ();
+
+			if (Gone)
+				break;
+
+			Delay (5);
+		}
+	}
+
+	return ((BOOL) (Replied && Gone));
+}
+
+/******************************************************************************/
+
 int
 main (int argc, char **argv)
 {
@@ -2926,6 +3065,16 @@ main (int argc, char **argv)
 		while (z1 >= 0 && SPtr[z1] != '/' && SPtr[z1] != ':')
 			z1--;
 		strncpy (ProgName, &argv[0][z1 + 1], 31);
+	}
+
+	/* "MagicMenu QUIT" retires a running copy instead of talking to it.
+	   Shell only: from Workbench there are no arguments, and a commodity
+	   started by an icon should never quit anything. */
+	if (argc > 1 && IsQuitArgument (argv[1]))
+	{
+		AskRunningMagicMenuToQuit ();
+
+		return (RETURN_OK);
 	}
 
 	Forbid();

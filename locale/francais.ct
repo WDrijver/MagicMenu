@@ -1,4 +1,4 @@
-## version $VER: MagicMenu.catalog 3.0 (23.07.2026)
+## version $VER: MagicMenu.catalog 3.1 (15.08.2026)
 ## codeset 0
 ## language français
 ;
@@ -259,11 +259,14 @@ Sauver les préférences
 MSG_ABOUT_TXT
 MagicMenu %ld.%ld (%s)\n\
 \n\
-Écrit par Martin Korndörfer et\n\
-Olaf `Olsen' Barthel\n\
+Écrit par Martin Korndörfer,\n\
+Olaf `Olsen' Barthel,\n\
+Stephan Rupprecht et\n\
+Jens `Damato' Langner.\n\
+Version 3 by Jan Zahurancik / AmiKit\n\
 \n\
-Stylique par Mario 'padrino' Cattaneo\n\
-Version 3 by Jan Zahurancik / AmiKit
+Stylique par Mario 'padrino' Cattaneo.\n\
+Icônes DualPNG par Ken E. Lester, Jr.
 ; MagicMenu %ld.%ld (%s)\n\
 ;\n\
 ;Written by Martin Korndörfer and\n\

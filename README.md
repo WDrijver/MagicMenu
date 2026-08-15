@@ -4,7 +4,7 @@ and newer.
 
 <img src="graphics/screenshots/MagicMenuPrefsB.png" alt="The Background &amp; Colors tab, with the menu background cycle and the pen editor" width="590">
 
-MagicMenu 3.0 is a new and improved version of the utility that has been
+MagicMenu 3 is a new and improved version of the utility that has been
 replacing Intuition's menus since 1993. Every setting that decides how a menu
 looks can now be different for pull-down and pop-up menus. The preferences
 editor has been rewritten in MUI. It is far easier to read than the old one,
@@ -15,7 +15,23 @@ transparency and backdrop rendering also got measurably faster. Some thirty
 more crashes, hangs and leaks were found and fixed. The full changelog is in
 `ChangeLog`.
 
-## What is new in 3.0
+## What is new in 3.1 (15th August 2026)
+
+MagicMenuPrefs now fits itself to the screen. On screens smaller
+than 800x600 it drops the built-in banner and puts the pages behind
+scrollbars (thanks to Mikhail's report). If nothing can open, the
+editor tells you why.
+
+The installer is now smarter and can handle older installations of
+MagicMenu. It can also quit a running MagicMenu before the new one
+is delivered. MagicMenu takes a QUIT argument from the Shell, which
+is how it does that.
+
+The installer speaks English and sixteen other languages. The
+catalogs themselves have been updated too. Thanks to Philipp Lonke
+for testing.
+
+## What is new in 3.0 (22nd July 2026)
 
 ### EACH MENU TYPE HAS ITS OWN SETTINGS
 Pull-down and pop-up menus each get their own column, so the two can be styled
@@ -169,7 +185,7 @@ Stephan Rupprecht and Jens Langner. Their work, its full history and the
 original release archives are at https://github.com/jens-maus/magicmenu -
 this repository begins at 3.0.
 
-MagicMenu 3.0 (2026) by Jan Zahurancik / AmiKit,
+MagicMenu 3 (2026) by Jan Zahurancik / AmiKit,
 https://www.amikit.amiga.sk
 
 The DualPNG icons are by Ken E. Lester, Jr. (the original icons are kept

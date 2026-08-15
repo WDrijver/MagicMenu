@@ -1658,31 +1658,46 @@ FileHoldsAPicture(BPTR FileLock)
 
 /******************************************************************************/
 
-STRPTR
-MUIGUI_Open(struct WBStartup *StartupMsg)
+/* The title is a format string plus two numbers and CX_PopKey, and
+   SPrintf goes through RawDoFmt with no bound - so the buffer has to be
+   able to hold the whole key however long it is. */
+STATIC UBYTE WinTitle[sizeof(CX_PopKey) + 128];
+
+/* Returned by TryLayout when the window would not open on this screen.
+   MUIGUI_Open compares against it to tell "try a more modest layout" from
+   a real failure; when even the last rung returns it, edit.c shows the
+   text on its own, NOT through the MSG_SETUP_FAILURE_TXT frame - this is
+   a reason, not the name of a thing that failed to initialize, and pasted
+   into "Error initializing %s" it made a broken sentence. So somebody on
+   a 320-pixel screen learns WHY the editor did not appear. Shared with
+   edit.c through prefsgui.h; the identity of the array is the signal. */
+char ScreenTooSmall[] = "The screen is too small for the preferences window.";
+
+/*
+** Build the whole application and try to open the window, in one of the
+** layout variants of the ladder in MUIGUI_Open. AllowUserPic admits the
+** user's magicmenuprefs.pic, AllowBuiltIn the compiled-in banner, and
+** WithScroller wraps the pages in a virtual group behind scrollbars.
+**
+** ActualKind reports the banner the attempt REALLY showed - 0 none, 1 the
+** user's picture, 2 the built-in. The ladder's duplicate skipping compares
+** the next rung's prediction against this, because a prediction can go
+** stale: the .pic can appear after the probe, or Dtpic.mui can be missing
+** so the probed .pic cannot be shown after all. Compared against reality,
+** a stale prediction costs at most one extra build; compared against
+** another prediction it could skip the one variant that would have opened.
+*/
+STATIC STRPTR
+TryLayout(BOOL AllowUserPic, BOOL AllowBuiltIn, BOOL WithScroller,
+	LONG *ActualKind)
 {
-	/* The title is a format string plus two numbers and CX_PopKey, and
-	   SPrintf goes through RawDoFmt with no bound - so the buffer has to
-	   be able to hold the whole key however long it is. */
-	STATIC UBYTE WinTitle[sizeof(CX_PopKey) + 128];
 	Object *pages[4];
+	Object *PageArea;
 	Object *MenuStrip;
 	LONG npages;
 	BPTR lock;
 
-	if(!(MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MMPREFS_MUI_MINVER)))
-		return("muimaster.library v19 (MUI 3.8)");
-
-	if(!(DelayClass = MUI_CreateCustomClass(NULL, MUIC_Slider, NULL,
-			sizeof(struct DelayData), (APTR)DelayDispatch)))
-		return("MUI slider subclass");
-
-	BuildLabelArrays();
-
-	/* The remaining arguments are passed for translations that still want
-	   the revision or the popup key; a format that names fewer of them
-	   simply ignores the rest. */
-	SPrintf(WinTitle, GetString(MSG_PREFSTITLE_TXT), VERSION, REVISION, CX_PopKey);
+	*ActualKind = 0;
 
 	/* The banner, in order of preference:
 	
@@ -1706,7 +1721,7 @@ MUIGUI_Open(struct WBStartup *StartupMsg)
 	   Dtpic is a MUI 4+ class shipped separately from muimaster (AmiKit
 	   has it even on MUI 3.8), so a user file on a system without it
 	   falls through to the built-in banner rather than to nothing. */
-	if((lock = Lock(BANNER_USER_PIC, ACCESS_READ)))
+	if(AllowUserPic && (lock = Lock(BANNER_USER_PIC, ACCESS_READ)))
 	{
 		BOOL Usable = FileHoldsAPicture(lock);
 
@@ -1717,10 +1732,13 @@ MUIGUI_Open(struct WBStartup *StartupMsg)
 			Banner = MUI_NewObject("Dtpic.mui",
 				MUIA_Dtpic_Name, (ULONG)BANNER_USER_PIC,
 			TAG_DONE);
+
+			if(Banner)
+				*ActualKind = 1;
 		}
 	}
 
-	if(Banner == NULL &&
+	if(AllowBuiltIn && Banner == NULL &&
 	   ScreenColourDepth(CustomScreen ? CustomScreen : PubScreen) >= BANNER_MIN_DEPTH)
 	{
 		if((BannerBitMap = BuildBannerBitMap()))
@@ -1744,6 +1762,8 @@ MUIGUI_Open(struct WBStartup *StartupMsg)
 				FreeBannerBitMap(BannerBitMap);
 				BannerBitMap = NULL;
 			}
+			else
+				*ActualKind = 2;
 		}
 	}
 
@@ -1780,6 +1800,41 @@ MUIGUI_Open(struct WBStartup *StartupMsg)
 		return("MUI menu strip");
 	}
 
+	/* With room to spare the plain register keeps today's look - no bars
+	   anywhere, on any MUI. The scroller variant exists for screens the
+	   layout does not fit: the virtual group lets the window open and the
+	   pages scroll. Its bars disable or vanish when unneeded (class doc),
+	   and MUI 4+ hides them entirely through AutoBars, a V20 tag V19
+	   ignores as unknown. The buttons stay outside, always reachable. */
+	if(WithScroller)
+	{
+		PageArea = ScrollgroupObject,
+			MUIA_Scrollgroup_AutoBars, TRUE,
+			MUIA_Scrollgroup_Contents, (ULONG)(VGroupV,
+				Child, PageRegister,
+			End),
+		End;
+
+		if(PageArea == NULL)
+		{
+			/* The register went in as a child of the virtual group, so
+			   whichever of the two failed took it along: a failing
+			   group disposes the children it was handed, and any error
+			   inside one MUI_NewObject call fails the whole call
+			   "without leaving back any previously created object"
+			   (both Group.mui autodoc). The menu strip and the banner
+			   are still ours. */
+			MUI_DisposeObject(MenuStrip);
+
+			if(Banner)
+				MUI_DisposeObject(Banner);
+
+			return("MUI scroll group");
+		}
+	}
+	else
+		PageArea = PageRegister;
+
 	App = ApplicationObject,
 		MUIA_Application_Title,       (ULONG)"MagicMenuPrefs",
 		MUIA_Application_Version,     (ULONG)VersTag,
@@ -1808,7 +1863,7 @@ MUIGUI_Open(struct WBStartup *StartupMsg)
 			MUIA_Window_Screen, (ULONG)(CustomScreen ? CustomScreen : PubScreen),
 			WindowContents, VGroup,
 				Banner ? Child : TAG_IGNORE, Banner ? Banner : NULL,
-				Child, PageRegister,
+				Child, PageArea,
 				Child, HGroup,
 					MUIA_Group_SameSize, TRUE,
 					Child, SaveBtn   = MakeButton(GetString(MSG_SAVE_GAD)),
@@ -1892,10 +1947,131 @@ MUIGUI_Open(struct WBStartup *StartupMsg)
 		get(Win, MUIA_Window_Open, &opened);
 
 		if(!opened)
-			return("window");
+		{
+			/* The layout does not fit this screen. Tear the tree down
+			   so the caller can try the next, more modest rung of the
+			   ladder. The application takes its children and the menu
+			   strip with it; the source bitmap behind the built-in
+			   banner is ours and has to go now, or the next attempt
+			   would overwrite the pointer and leak it. */
+			MUI_DisposeObject(App);
+			App = NULL;
+			Win = NULL;
+			Window = NULL;
+			Banner = NULL;
+
+			if(BannerBitMap)
+			{
+				FreeBannerBitMap(BannerBitMap);
+				BannerBitMap = NULL;
+			}
+
+			return((STRPTR)ScreenTooSmall);
+		}
 	}
 
 	return(NULL);
+}
+
+/*
+** Open the GUI, degrading until the window fits the screen:
+**
+**   1. everything as designed - banner, plain pages;
+**   2. the built-in banner is given up (a user's .pic stays: they chose
+**      it, and it is theirs to size);
+**   3. the pages go behind scrollbars;
+**   4. even the user's .pic is given up, so an image wider than the
+**      screen cannot lock the editor out entirely.
+**
+** The screen size picks where the ladder starts climbing, so a slow
+** machine pays for exactly one build either way. Issue #1 supplied the
+** one empirical number there is: the full layout - banner and plain
+** pages - wants an 800x600 screen. At least that big, the ladder starts
+** at rung 1 and the first build is the only one, exactly as before the
+** ladder existed. Below it, it starts at rung 3 straight away. The
+** numbers are only a guess at where "fits" lies - the truth depends on
+** the user's font, the MUI theme and the catalog language, and only
+** MUI's layout knows it - so every rung below the start remains
+** reachable: the ladder still decides by actually opening the window.
+** A rung whose predicted look matches what the previous attempt really
+** showed (TryLayout reports it) is skipped without building. Reality
+** rather than a second prediction is the yardstick on purpose: a stale
+** probe - the .pic appearing late, or Dtpic.mui missing - then costs at
+** most one extra build and can never skip the one variant that would
+** have opened.
+*/
+STRPTR
+MUIGUI_Open(struct WBStartup *StartupMsg)
+{
+	STATIC struct
+	{
+		UBYTE UserPic, BuiltIn, Scroller;
+	} Ladder[] =
+	{
+		{ TRUE,  TRUE,  FALSE },
+		{ TRUE,  FALSE, FALSE },
+		{ TRUE,  FALSE, TRUE  },
+		{ FALSE, FALSE, TRUE  },
+	};
+
+	struct Screen *Screen = CustomScreen ? CustomScreen : PubScreen;
+	STRPTR Result = (STRPTR)ScreenTooSmall;
+	BOOL UserPic = FALSE;
+	BOOL BuiltInPossible;
+	LONG LastKind = -1, LastScroller = -1;
+	LONG First = 0;
+	LONG i;
+	BPTR lock;
+
+	if(!(MUIMasterBase = OpenLibrary(MUIMASTER_NAME, MMPREFS_MUI_MINVER)))
+		return("muimaster.library v19 (MUI 3.8)");
+
+	if(!(DelayClass = MUI_CreateCustomClass(NULL, MUIC_Slider, NULL,
+			sizeof(struct DelayData), (APTR)DelayDispatch)))
+		return("MUI slider subclass");
+
+	BuildLabelArrays();
+
+	/* The remaining arguments are passed for translations that still want
+	   the revision or the popup key; a format that names fewer of them
+	   simply ignores the rest. */
+	SPrintf(WinTitle, GetString(MSG_PREFSTITLE_TXT), VERSION, REVISION, CX_PopKey);
+
+	/* Probed once here so the ladder can reason about what each rung
+	   would actually show; TryLayout re-checks the file itself. */
+	if((lock = Lock(BANNER_USER_PIC, ACCESS_READ)))
+	{
+		UserPic = FileHoldsAPicture(lock);
+		UnLock(lock);
+	}
+
+	BuiltInPossible = (BOOL)(ScreenColourDepth(Screen) >= BANNER_MIN_DEPTH);
+
+	if(Screen->Width < 800 || Screen->Height < 600)
+		First = 2;
+
+	for(i = First ; i < 4 ; i++)
+	{
+		LONG Kind = (Ladder[i].UserPic && UserPic) ? 1 :
+			((Ladder[i].BuiltIn && BuiltInPossible) ? 2 : 0);
+
+		if(Kind == LastKind && (LONG)Ladder[i].Scroller == LastScroller)
+			continue;
+
+		LastScroller = Ladder[i].Scroller;
+
+		/* TryLayout deposits the banner it really showed straight into
+		   LastKind, so the next iteration's skip test runs against
+		   reality, not against the prediction above. */
+		Result = TryLayout((BOOL)Ladder[i].UserPic,
+			(BOOL)Ladder[i].BuiltIn, (BOOL)Ladder[i].Scroller,
+			&LastKind);
+
+		if(Result != (STRPTR)ScreenTooSmall)
+			break;
+	}
+
+	return(Result);
 }
 
 /******************************************************************************/

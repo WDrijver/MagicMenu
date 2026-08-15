@@ -1,4 +1,4 @@
-## version $VER: MagicMenu.catalog 3.0 (23.07.2026)
+## version $VER: MagicMenu.catalog 3.1 (15.08.2026)
 ## codeset 0
 ## language suomi
 ;
@@ -192,8 +192,16 @@ MSG_SAVE_PREFERENCES_TXT
 Tallenna asetukset
 ; Save preferences;
 MSG_ABOUT_TXT
-MagicMenu %ld.%ld (%s)\n\nTekijät Martin Korndörfer ja\nOlaf `Olsen' Barthel\n\nKuvituksen luonut Mario Cattaneo\n\n\
-Version 3 by Jan Zahurancik / AmiKit
+MagicMenu %ld.%ld (%s)\n\
+\n\
+Tekijät Martin Korndörfer,\n\
+Olaf `Olsen' Barthel,\n\
+Stephan Rupprecht ja\n\
+Jens `Damato' Langner.\n\
+Version 3 by Jan Zahurancik / AmiKit\n\
+\n\
+Kuvituksen luonut Mario Cattaneo.\n\
+DualPNG-kuvakkeet: Ken E. Lester, Jr.
 ; MagicMenu %ld.%ld (%s)\n\nWritten by Martin Korndörfer and\nOlaf `Olsen' Barthel\n\nArtwork created by Mario Cattaneo\n\nFor feature requests or bug reports\nplease contact <olsen@sourcery.han.de>;
 MSG_COULD_NOT_OPEN_TXT
 Asetustiedoston avaaminen epäonnistui

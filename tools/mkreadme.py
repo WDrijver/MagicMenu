@@ -15,6 +15,9 @@ import io, os, re, sys, textwrap
 
 R = os.environ.get('MAGICMENU', os.getcwd().rstrip('/') + '/')
 SRC = R + 'README.md'
+# One header, one body. Every header field sits on ONE line: Aminet's
+# parser glues a wrapped continuation line to the wrong field - the 3.0
+# package page lost two author names that way.
 HEAD = R + 'install/aminet-header.txt'
 OUT = R + 'install/MagicMenu.readme'
 WIDTH = 76
@@ -63,7 +66,10 @@ def render(md):
             flush_bullet(); flush_para()
             title = inline(line.lstrip('#').strip())
             if line.startswith('## '):
-                title = title.upper()
+                # A date in brackets keeps the case it was written in;
+                # only the heading itself is shouted.
+                head, sep, rest = title.partition(' (')
+                title = head.upper() + sep + rest
             out.append(title)
             out.append('')
             continue
