@@ -25,6 +25,13 @@ anything meant for upstream; Apollo work (for example a 68080 build, or
 behaviour on ApolloOS and SAGA screens) is an addition and is tested on
 the V4.
 
+## Toolchain note (open question, see ROADMAP)
+
+Upstream builds with **vbcc** (`CC := vc +aos68k` in the Makefile), not
+GCC. The hub rule is ApolloCrossDev only. Until Willem decides, do not
+switch the upstream build; an ApolloCrossDev build would be an extra
+target.
+
 ## Rules
 
 - **Upstream first.** Fixes that are not Apollo-specific go upstream as
